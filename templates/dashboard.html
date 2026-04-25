@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Campus Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<button class="ham-btn" aria-label="Menu"><span></span><span></span><span></span></button>
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-icon">🎓</div>
+      <div class="sb-brand-name">Campus Navigator<span>Academic Assistant</span></div>
+    </div>
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item active" href="/dashboard"><span class="ni">🏠</span>Dashboard</a>
+    <a class="nav-item" href="/upload"><span class="ni">📄</span>Upload Handbook</a>
+    <a class="nav-item" href="/chat"><span class="ni">🤖</span>Ask Assistant</a>
+    <a class="nav-item" href="/credits"><span class="ni">📊</span>Credit Analysis</a>
+    <a class="nav-item" href="/electives"><span class="ni">📚</span>Electives Guide</a>
+    <a class="nav-item" href="/eligibility"><span class="ni">✅</span>Eligibility Check</a>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ session.user_name[0]|upper }}</div>
+        <div><div class="sb-uname">{{ session.user_name }}</div><div class="sb-urole">Student</div></div>
+      </div>
+      <a href="/logout" class="logout-link">🚪 Sign out</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="ph fade-in">
+      <h1>Good day, {{ session.user_name.split()[0] }} 👋</h1>
+      <p>Here's your academic progress at a glance</p>
+    </div>
+
+    <!-- Banner -->
+    <div class="banner">
+      <h2>
+        {% if grad_eligible %}🎓 Graduation Ready!
+        {% elif elective_eligible %}📚 Elective Eligible
+        {% else %}📖 Keep Going!{% endif %}
+      </h2>
+      <p>
+        {% if grad_eligible %}Congratulations! You have {{ credits }} credits — you qualify for graduation.
+        {% elif elective_eligible %}You have {{ credits }} credits and can now select electives. {{ remaining }} credits left for graduation.
+        {% else %}You have {{ credits }}/160 credits. Need {{ remaining }} more to graduate. You're making great progress!{% endif %}
+      </p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="sc">
+        <div class="sc-icon ic-berry">📊</div>
+        <div><div class="sc-val" data-count="{{ credits }}">{{ credits }}</div><div class="sc-lbl">Credits Earned</div></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon ic-rose">📚</div>
+        <div><div class="sc-val" data-count="{{ course_count }}">{{ course_count }}</div><div class="sc-lbl">Courses Done</div></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon ic-almond">📄</div>
+        <div><div class="sc-val" data-count="{{ doc_count }}">{{ doc_count }}</div><div class="sc-lbl">Handbooks</div></div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon ic-beige">🎯</div>
+        <div><div class="sc-val">{{ progress_pct }}%</div><div class="sc-lbl">Complete</div></div>
+      </div>
+    </div>
+
+    <!-- Progress + Quick Actions -->
+    <div class="g2" style="margin-bottom:1.5rem">
+      <div class="card slide-up">
+        <div class="card-title">📈 Graduation Progress</div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--textm);margin-bottom:.5rem">
+          <span>{{ credits }} credits earned</span><span>{{ remaining }} remaining</span>
+        </div>
+        <div class="prog-wrap" style="margin-bottom:1rem">
+          <div class="prog-bar" data-pct="{{ progress_pct }}"></div>
+        </div>
+        <div style="display:flex;gap:.75rem">
+          <span class="badge {{ 'b-green' if elective_eligible else 'b-red' }}">{{ '✅' if elective_eligible else '❌' }} Electives</span>
+          <span class="badge {{ 'b-green' if grad_eligible else 'b-amber' }}">{{ '✅' if grad_eligible else '⏳' }} Graduation</span>
+        </div>
+      </div>
+      <div class="card slide-up" style="animation-delay:.08s">
+        <div class="card-title">⚡ Quick Actions</div>
+        <div style="display:flex;flex-direction:column;gap:.6rem">
+          <a href="/chat" class="btn btn-outline btn-sm">🤖 Ask the AI Assistant</a>
+          <a href="/upload" class="btn btn-secondary btn-sm">📄 Upload a Handbook</a>
+          <a href="/credits" class="btn btn-secondary btn-sm">📊 Update My Credits</a>
+          <a href="/eligibility" class="btn btn-secondary btn-sm">✅ Check Eligibility</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent queries -->
+    <div class="card slide-up" style="animation-delay:.12s">
+      <div class="card-title">🕐 Recent Questions</div>
+      {% if recent_queries %}
+        {% for q in recent_queries %}
+        <div class="hist-item" style="margin-bottom:.6rem">
+          <div class="hist-q">Q: {{ q.question }}</div>
+          <div class="hist-a" style="font-size:.8rem;color:var(--textm)">{{ q.answer[:120] }}…</div>
+        </div>
+        {% endfor %}
+        <a href="/chat" style="font-size:.82rem;color:var(--rose);font-weight:500">View all →</a>
+      {% else %}
+        <div class="empty">No questions yet. <a href="/chat" style="color:var(--rose)">Ask the assistant!</a></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+<script src="/static/js/script.js"></script>
+</body>
+</html>

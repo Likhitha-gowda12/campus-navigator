@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask Assistant — Campus Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<button class="ham-btn"><span></span><span></span><span></span></button>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-brand"><div class="sb-brand-icon">🎓</div><div class="sb-brand-name">Campus Navigator<span>Academic Assistant</span></div></div>
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item" href="/dashboard"><span class="ni">🏠</span>Dashboard</a>
+    <a class="nav-item" href="/upload"><span class="ni">📄</span>Upload Handbook</a>
+    <a class="nav-item active" href="/chat"><span class="ni">🤖</span>Ask Assistant</a>
+    <a class="nav-item" href="/credits"><span class="ni">📊</span>Credit Analysis</a>
+    <a class="nav-item" href="/electives"><span class="ni">📚</span>Electives Guide</a>
+    <a class="nav-item" href="/eligibility"><span class="ni">✅</span>Eligibility Check</a>
+    <div class="sb-footer">
+      <div class="sb-user"><div class="sb-avatar">{{ session.user_name[0]|upper }}</div><div><div class="sb-uname">{{ session.user_name }}</div><div class="sb-urole">Student</div></div></div>
+      <a href="/logout" class="logout-link">🚪 Sign out</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="ph fade-in">
+      <h1>Ask Assistant</h1>
+      <p>Your AI-powered academic advisor — ask anything about your handbook, credits, or eligibility</p>
+    </div>
+
+    <div class="chat-wrap">
+      <!-- Chat panel -->
+      <div class="chat-main">
+        <div class="chat-hd">
+          <div class="chat-hd-av">🤖</div>
+          <div class="chat-hd-t">
+            <h3>Academic Navigator AI</h3>
+            <p>Powered by TF-IDF + Rule Engine</p>
+          </div>
+          <div class="online-dot"></div>
+        </div>
+
+        <div class="msgs" id="messages">
+          <!-- Welcome message -->
+          <div class="msg bot">
+            <div class="msg-av">🤖</div>
+            <div class="bubble">
+              👋 Hello <strong>{{ session.user_name.split()[0] }}</strong>! I'm your academic assistant.<br><br>
+              You currently have <strong>{{ credits }} credits</strong>.
+              {% if credits >= 160 %}You're <strong>graduation eligible</strong>! 🎓
+              {% elif credits >= 100 %}You're eligible to select <strong>electives</strong>! 📚
+              {% else %}You need <strong>{{ 100 - credits }}</strong> more credits to unlock electives.{% endif %}<br><br>
+              Ask me anything about credits, electives, eligibility, or your uploaded handbook!
+            </div>
+          </div>
+          <!-- Past history (newest last, reversed) -->
+          {% for q in history|reverse %}
+          <div class="msg user"><div class="msg-av">👤</div><div class="bubble">{{ q.question }}</div></div>
+          <div class="msg bot"><div class="msg-av">🤖</div><div class="bubble" style="white-space:pre-wrap">{{ q.answer }}</div></div>
+          {% endfor %}
+        </div>
+
+        <!-- Suggestion chips -->
+        <div class="chips">
+          <div class="chip" data-q="How many credits do I have?">📊 My credits</div>
+          <div class="chip" data-q="Am I eligible for electives?">📚 Eligibility</div>
+          <div class="chip" data-q="What are the graduation requirements?">🎓 Graduation</div>
+          <div class="chip" data-q="What electives can I choose?">🔓 Electives</div>
+          <div class="chip" data-q="What are prerequisites?">📋 Prerequisites</div>
+          <div class="chip" data-q="Help">❓ Help</div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-in">
+          <textarea id="chat-input" class="chat-textarea" placeholder="Type your question… (Enter to send)" rows="1"></textarea>
+          <button id="send-btn" class="send-btn" title="Send">➤</button>
+        </div>
+      </div>
+
+      <!-- History sidebar -->
+      <div class="chat-sidebar">
+        <div class="card" style="padding:1rem">
+          <div class="card-title" style="font-size:.88rem">🕐 History</div>
+          {% if history %}
+            {% for q in history[:15] %}
+            <div class="hist-item" style="margin-bottom:.55rem">
+              <div class="hist-q">{{ q.question[:60] }}{% if q.question|length > 60 %}…{% endif %}</div>
+              <div class="hist-a">{{ q.answer[:100] }}…</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty">No history yet</div>
+          {% endif %}
+        </div>
+        <div class="card" style="padding:1rem">
+          <div class="card-title" style="font-size:.88rem">💡 Tips</div>
+          <div style="font-size:.78rem;color:var(--textm);line-height:2">
+            📄 Upload your handbook for smarter answers<br>
+            🎯 Ask specific questions for best results<br>
+            📊 Credit info is updated from your profile<br>
+            🔍 Handbook is searched using AI ranking
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/static/js/script.js"></script>
+<script>
+  // Scroll to bottom on load
+  const msgs = document.getElementById('messages');
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+</script>
+</body>
+</html>

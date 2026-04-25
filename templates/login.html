@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login — Campus Academic Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="auth-bg">
+  <div class="auth-orb" style="width:500px;height:500px;top:-200px;right:-150px"></div>
+  <div class="auth-orb" style="width:300px;height:300px;bottom:-100px;left:-80px;animation-delay:2s"></div>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">🎓</div>
+      <div class="auth-brand-name">Campus Navigator<span>Academic Assistant</span></div>
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to continue your academic journey</p>
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+    <form method="POST">
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" name="email" class="fc" placeholder="you@university.edu" required>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" name="password" class="fc" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:.5rem">Sign In →</button>
+    </form>
+    <div class="auth-link">Don't have an account? <a href="/signup">Create one</a></div>
+  </div>
+</div>
+</body>
+</html>

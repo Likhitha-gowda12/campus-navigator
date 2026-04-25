@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electives Guide — Campus Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<button class="ham-btn"><span></span><span></span><span></span></button>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-brand"><div class="sb-brand-icon">🎓</div><div class="sb-brand-name">Campus Navigator<span>Academic Assistant</span></div></div>
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item" href="/dashboard"><span class="ni">🏠</span>Dashboard</a>
+    <a class="nav-item" href="/upload"><span class="ni">📄</span>Upload Handbook</a>
+    <a class="nav-item" href="/chat"><span class="ni">🤖</span>Ask Assistant</a>
+    <a class="nav-item" href="/credits"><span class="ni">📊</span>Credit Analysis</a>
+    <a class="nav-item active" href="/electives"><span class="ni">📚</span>Electives Guide</a>
+    <a class="nav-item" href="/eligibility"><span class="ni">✅</span>Eligibility Check</a>
+    <div class="sb-footer">
+      <div class="sb-user"><div class="sb-avatar">{{ session.user_name[0]|upper }}</div><div><div class="sb-uname">{{ session.user_name }}</div><div class="sb-urole">Student</div></div></div>
+      <a href="/logout" class="logout-link">🚪 Sign out</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="ph fade-in">
+      <h1>Electives Guide</h1>
+      <p>Browse available elective courses from your uploaded handbook</p>
+    </div>
+
+    <!-- Eligibility banner -->
+    <div class="card slide-up" style="margin-bottom:1.5rem;border-left:4px solid {{ '#2d7a50' if eligible else '#c0392b' }}">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div style="font-size:2.25rem">{{ '✅' if eligible else '🔒' }}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:1rem;color:var(--berry);margin-bottom:.2rem">
+            {{ 'Elective Selection Unlocked!' if eligible else 'Elective Selection Locked' }}
+          </div>
+          <div style="font-size:.85rem;color:var(--textm)">
+            {% if eligible %}
+              You have <strong>{{ credits }} credits</strong> — you're eligible to choose any elective below. 🎉
+            {% else %}
+              You have <strong>{{ credits }}/100 credits</strong>. You need <strong>{{ 100 - credits }} more credits</strong> to unlock elective selection.
+            {% endif %}
+          </div>
+        </div>
+        {% if not eligible %}
+        <a href="/credits" class="btn btn-outline btn-sm">Add Credits →</a>
+        {% endif %}
+      </div>
+      {% if not eligible %}
+      <div style="margin-top:.9rem">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--textm);margin-bottom:.35rem">
+          <span>{{ credits }} / 100 credits</span><span>{{ 100 - credits }} remaining</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" data-pct="{{ [credits * 100 // 100, 100]|min }}"></div></div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Electives grid -->
+    <div class="card slide-up" style="animation-delay:.08s">
+      <div class="card-title" style="margin-bottom:1rem">
+        📚 Available Elective Courses
+        <span class="badge b-blue" style="margin-left:auto">{{ electives|length }} courses</span>
+      </div>
+      <div class="el-grid">
+        {% for e in electives %}
+        <div class="el-item {{ '' if eligible else 'locked' }}" style="animation-delay:{{ loop.index * 0.04 }}s">
+          <div style="display:flex;align-items:flex-start;gap:.5rem">
+            <span style="font-size:1.1rem">{{ '📗' if eligible else '🔒' }}</span>
+            <div>
+              <div class="el-name">{{ e }}</div>
+              <div class="el-meta">{{ 'Available to enroll' if eligible else 'Requires 100 credits' }}</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Info footer -->
+    <div class="g3" style="margin-top:1.4rem">
+      <div class="card slide-up" style="animation-delay:.2s;text-align:center">
+        <div style="font-size:1.75rem;margin-bottom:.4rem">📖</div>
+        <div style="font-weight:600;color:var(--berry);margin-bottom:.25rem;font-size:.95rem">From Your Handbook</div>
+        <div style="font-size:.8rem;color:var(--textm)">Electives are sourced from your uploaded handbook or defaults</div>
+      </div>
+      <div class="card slide-up" style="animation-delay:.25s;text-align:center">
+        <div style="font-size:1.75rem;margin-bottom:.4rem">🎯</div>
+        <div style="font-weight:600;color:var(--berry);margin-bottom:.25rem;font-size:.95rem">Eligibility Threshold</div>
+        <div style="font-size:.8rem;color:var(--textm)">Minimum 100 credits required to select electives</div>
+      </div>
+      <div class="card slide-up" style="animation-delay:.3s;text-align:center">
+        <div style="font-size:1.75rem;margin-bottom:.4rem">🤖</div>
+        <div style="font-weight:600;color:var(--berry);margin-bottom:.25rem;font-size:.95rem">AI Recommendations</div>
+        <div style="font-size:.8rem;color:var(--textm)">Ask the Assistant for personalized elective guidance</div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/static/js/script.js"></script>
+</body>
+</html>

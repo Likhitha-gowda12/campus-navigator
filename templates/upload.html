@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upload Handbook — Campus Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<button class="ham-btn"><span></span><span></span><span></span></button>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-brand"><div class="sb-brand-icon">🎓</div><div class="sb-brand-name">Campus Navigator<span>Academic Assistant</span></div></div>
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item" href="/dashboard"><span class="ni">🏠</span>Dashboard</a>
+    <a class="nav-item active" href="/upload"><span class="ni">📄</span>Upload Handbook</a>
+    <a class="nav-item" href="/chat"><span class="ni">🤖</span>Ask Assistant</a>
+    <a class="nav-item" href="/credits"><span class="ni">📊</span>Credit Analysis</a>
+    <a class="nav-item" href="/electives"><span class="ni">📚</span>Electives Guide</a>
+    <a class="nav-item" href="/eligibility"><span class="ni">✅</span>Eligibility Check</a>
+    <div class="sb-footer">
+      <div class="sb-user"><div class="sb-avatar">{{ session.user_name[0]|upper }}</div><div><div class="sb-uname">{{ session.user_name }}</div><div class="sb-urole">Student</div></div></div>
+      <a href="/logout" class="logout-link">🚪 Sign out</a>
+    </div>
+  </nav>
+  <main class="main">
+    <div class="ph fade-in">
+      <h1>Upload Handbook</h1>
+      <p>Upload your university academic handbook PDF to unlock AI-powered guidance</p>
+    </div>
+
+    {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+    {% if error   %}<div class="alert alert-error">⚠️ {{ error }}</div>{% endif %}
+
+    <div class="g2">
+      <!-- Upload form -->
+      <div class="card slide-up">
+        <div class="card-title">📤 Upload PDF</div>
+        <form method="POST" enctype="multipart/form-data" id="upload-form">
+          <div id="dropzone" class="dropzone" style="margin-bottom:1.25rem">
+            <div class="dz-icon">📂</div>
+            <div class="dz-text">Drag & drop your handbook PDF here</div>
+            <div class="dz-hint">or click to browse • Max 16 MB</div>
+          </div>
+          <input type="file" name="pdf_file" id="pdf-input" accept=".pdf" style="display:none" required>
+          <button type="submit" class="btn btn-primary">📤 Upload PDF</button>
+        </form>
+
+        <hr class="divider">
+        <div class="card-title" style="margin-bottom:.5rem">💡 Tips</div>
+        <ul style="font-size:.83rem;color:var(--textm);padding-left:1.1rem;line-height:2">
+          <li>Upload your official university academic handbook</li>
+          <li>Text-based PDFs give the best AI responses</li>
+          <li>Multiple handbooks can be uploaded</li>
+          <li>Files are stored privately per user</li>
+        </ul>
+      </div>
+
+      <!-- Uploaded docs -->
+      <div class="card slide-up" style="animation-delay:.08s">
+        <div class="card-title">📚 Your Uploaded Handbooks</div>
+        {% if documents %}
+          <div class="doc-list">
+            {% for doc in documents %}
+            <div class="doc-item">
+              <div class="doc-icon">📄</div>
+              <div class="doc-name" title="{{ doc.file_name }}">{{ doc.file_name }}</div>
+              <div class="doc-date">{{ doc.uploaded_at[:10] }}</div>
+              <form method="POST" action="/delete_doc/{{ doc.id }}" style="margin:0">
+                <button type="submit" class="btn btn-danger btn-sm"
+                  onclick="return confirm('Delete this handbook?')">🗑</button>
+              </form>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty">
+            <div style="font-size:2rem;margin-bottom:.5rem">📭</div>
+            No handbooks uploaded yet.<br>Upload your first PDF above!
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info cards -->
+    <div class="g3" style="margin-top:1.4rem">
+      <div class="card slide-up" style="animation-delay:.14s;text-align:center">
+        <div style="font-size:2rem;margin-bottom:.5rem">🔍</div>
+        <div style="font-weight:600;color:var(--berry);margin-bottom:.3rem">Smart Search</div>
+        <div style="font-size:.82rem;color:var(--textm)">AI uses TF-IDF to find relevant answers in your handbook</div>
+      </div>
+      <div class="card slide-up" style="animation-delay:.19s;text-align:center">
+        <div style="font-size:2rem;margin-bottom:.5rem">🔒</div>
+        <div style="font-weight:600;color:var(--berry);margin-bottom:.3rem">Private & Secure</div>
+        <div style="font-size:.82rem;color:var(--textm)">Your files are stored privately and never shared</div>
+      </div>
+      <div class="card slide-up" style="animation-delay:.24s;text-align:center">
+        <div style="font-size:2rem;margin-bottom:.5rem">📖</div>
+        <div style="font-weight:600;color:var(--berry);margin-bottom:.3rem">Instant Processing</div>
+        <div style="font-size:.82rem;color:var(--textm)">PDF text is extracted and indexed immediately</div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/static/js/script.js"></script>
+</body>
+</html>

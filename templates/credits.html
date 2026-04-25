@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credit Analysis — Campus Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<button class="ham-btn"><span></span><span></span><span></span></button>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sb-brand"><div class="sb-brand-icon">🎓</div><div class="sb-brand-name">Campus Navigator<span>Academic Assistant</span></div></div>
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item" href="/dashboard"><span class="ni">🏠</span>Dashboard</a>
+    <a class="nav-item" href="/upload"><span class="ni">📄</span>Upload Handbook</a>
+    <a class="nav-item" href="/chat"><span class="ni">🤖</span>Ask Assistant</a>
+    <a class="nav-item active" href="/credits"><span class="ni">📊</span>Credit Analysis</a>
+    <a class="nav-item" href="/electives"><span class="ni">📚</span>Electives Guide</a>
+    <a class="nav-item" href="/eligibility"><span class="ni">✅</span>Eligibility Check</a>
+    <div class="sb-footer">
+      <div class="sb-user"><div class="sb-avatar">{{ session.user_name[0]|upper }}</div><div><div class="sb-uname">{{ session.user_name }}</div><div class="sb-urole">Student</div></div></div>
+      <a href="/logout" class="logout-link">🚪 Sign out</a>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="ph fade-in">
+      <h1>Credit Analysis</h1>
+      <p>Track, manage, and analyze your academic credits</p>
+    </div>
+
+    {% if message %}<div class="alert {% if '✅' in message %}alert-success{% else %}alert-error{% endif %}">{{ message }}</div>{% endif %}
+
+    <!-- Stats row -->
+    <div class="stats" style="margin-bottom:1.5rem">
+      <div class="sc"><div class="sc-icon ic-berry">📊</div><div><div class="sc-val" data-count="{{ credits }}">{{ credits }}</div><div class="sc-lbl">Credits Earned</div></div></div>
+      <div class="sc"><div class="sc-icon ic-rose">🎯</div><div><div class="sc-val">{{ remaining }}</div><div class="sc-lbl">Remaining</div></div></div>
+      <div class="sc"><div class="sc-icon ic-almond">📈</div><div><div class="sc-val">{{ progress_pct }}%</div><div class="sc-lbl">Progress</div></div></div>
+      <div class="sc"><div class="sc-icon ic-beige">📚</div><div><div class="sc-val" data-count="{{ courses|length }}">{{ courses|length }}</div><div class="sc-lbl">Courses</div></div></div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="card slide-up" style="margin-bottom:1.4rem">
+      <div class="card-title">📈 Graduation Progress ({{ credits }}/160 credits)</div>
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--textm);margin-bottom:.6rem">
+        <span>Start</span><span style="color:var(--rose);font-weight:500">Electives Unlock (100)</span><span>Graduation (160)</span>
+      </div>
+      <!-- Multi-milestone progress -->
+      <div style="position:relative;height:14px;background:var(--cream);border-radius:99px;overflow:visible;margin-bottom:.5rem">
+        <div class="prog-bar" data-pct="{{ progress_pct }}" style="height:100%;border-radius:99px;position:absolute;top:0;left:0"></div>
+        <!-- Milestone marker at 62.5% = 100/160 -->
+        <div style="position:absolute;left:62.5%;top:-3px;width:3px;height:20px;background:var(--rose);border-radius:2px;z-index:2"></div>
+      </div>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.75rem">
+        <span class="badge {{ 'b-green' if credits >= 100 else 'b-amber' }}">📚 Electives: {% if credits >= 100 %}✅ Unlocked{% else %}Need {{ 100-credits }} more{% endif %}</span>
+        <span class="badge {{ 'b-green' if credits >= 160 else 'b-red' }}">🎓 Graduation: {% if credits >= 160 %}✅ Eligible{% else %}Need {{ remaining }} more{% endif %}</span>
+      </div>
+    </div>
+
+    <div class="g2">
+      <!-- Quick set -->
+      <div class="card slide-up" style="animation-delay:.06s">
+        <div class="card-title">⚡ Quick Credit Update</div>
+        <form method="POST">
+          <input type="hidden" name="action" value="update_credits">
+          <div class="fg">
+            <label>Set Total Credits Directly</label>
+            <input type="number" name="credits" id="credits-input" class="fc"
+              value="{{ credits }}" min="0" max="999" placeholder="e.g. 120">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+            {% for v in [30,60,90,100,120,140,160] %}
+            <button type="button" class="btn btn-secondary btn-sm" data-set-credits="{{ v }}">{{ v }}</button>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary">Update Credits</button>
+        </form>
+      </div>
+
+      <!-- Add course -->
+      <div class="card slide-up" style="animation-delay:.1s">
+        <div class="card-title">➕ Add Completed Course</div>
+        <form method="POST">
+          <input type="hidden" name="action" value="add_course">
+          <div class="fg">
+            <label>Course Name</label>
+            <input type="text" name="course_name" class="fc" placeholder="e.g. Data Structures" required>
+          </div>
+          <div class="fg">
+            <label>Credits</label>
+            <select name="course_credits" class="fc">
+              {% for n in [1,2,3,4,5,6] %}<option value="{{ n }}" {% if n==3 %}selected{% endif %}>{{ n }} credit{{ 's' if n>1 }}</option>{% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Course</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Course list -->
+    {% if courses %}
+    <div class="card slide-up" style="margin-top:1.4rem;animation-delay:.14s">
+      <div class="card-title">📋 Completed Courses ({{ courses|length }})</div>
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Course Name</th><th>Credits</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for c in courses %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ c.name }}</td>
+            <td><span class="badge b-blue">{{ c.credits }} cr</span></td>
+            <td>
+              <form method="POST" style="margin:0">
+                <input type="hidden" name="action" value="remove_course">
+                <input type="hidden" name="idx" value="{{ loop.index0 }}">
+                <button type="submit" class="btn btn-danger btn-sm"
+                  onclick="return confirm('Remove this course?')">🗑 Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </main>
+</div>
+<script src="/static/js/script.js"></script>
+</body>
+</html>

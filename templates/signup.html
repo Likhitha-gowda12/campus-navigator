@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Up — Campus Academic Navigator</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="auth-bg">
+  <div class="auth-orb" style="width:600px;height:600px;top:-250px;left:-200px"></div>
+  <div class="auth-orb" style="width:350px;height:350px;bottom:-120px;right:-100px;animation-delay:3s"></div>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">🎓</div>
+      <div class="auth-brand-name">Campus Navigator<span>Academic Assistant</span></div>
+    </div>
+    <h1 class="auth-title">Create account</h1>
+    <p class="auth-sub">Join thousands of students navigating academics smarter</p>
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+    <form method="POST">
+      <div class="fg">
+        <label>Full Name</label>
+        <input type="text" name="name" class="fc" placeholder="Your full name" required>
+      </div>
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" name="email" class="fc" placeholder="you@university.edu" required>
+      </div>
+      <div class="fg">
+        <label>Password <span style="color:var(--beige);font-weight:400">(min. 6 characters)</span></label>
+        <input type="password" name="password" class="fc" placeholder="••••••••" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:.5rem">Create Account →</button>
+    </form>
+    <div class="auth-link">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+</body>
+</html>
